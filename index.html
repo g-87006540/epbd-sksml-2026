@@ -1,710 +1,505 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="ms">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.4">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>e-PBD SKSML 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: clamp(1.35rem, 2.5vw, 1.85rem); font-weight: 800; }
+    .subtitle { color: rgba(255, 255, 255, 0.85); font-size: 0.92rem; margin-top: 4px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; margin: 6px 0 2px; }
+    .kpi-note { font-size: 0.78rem; color: var(--muted); }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .chart-wrap { position: relative; height: 290px; }
+
+    .subject-list { display: grid; gap: 10px; }
+    .sub-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .sub-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track {
+      height: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .sub-pct { text-align: right; font-weight: 700; color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tp-badge {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .tp-0 { background: #f1f5f9; color: #64748b; }
+    .tp-1, .tp-2 { background: var(--danger-soft); color: var(--danger); }
+    .tp-3, .tp-4 { background: var(--warning-soft); color: var(--warning); }
+    .tp-5, .tp-6 { background: var(--success-soft); color: var(--success); }
+
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="ms"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;e-PBD SKSML 2026 — Dashboard&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #f4f6fb;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--surface: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--surface-2: #f8fafc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #0f172a;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--muted: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--primary: #1d4ed8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--primary-soft: #eff6ff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--success: #059669;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--success-soft: #ecfdf5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--warning: #d97706;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--warning-soft: #fffbeb;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--danger: #dc2626;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--danger-soft: #fef2f2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--radius: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--shadow: 0 4px 18px rgba(15, 23, 42, 0.05);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; margin: 0; padding: 0; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px 16px 48px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.container { max-width: 1240px; margin: 0 auto; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: var(--shadow);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.brand-tag {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.04em;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.16);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>h1 { font-size: clamp(1.35rem, 2.5vw, 1.85rem); font-weight: 800; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.subtitle { color: rgba(255, 255, 255, 0.85); font-size: 0.92rem; margin-top: 4px; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-actions { display: flex; flex-wrap: wrap; gap: 10px; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font: inherit;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.88rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid transparent;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 9px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: 0.15s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button:hover { transform: translateY(-1px); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary { background: #ffffff; color: #0f172a; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-ghost {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.12);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: rgba(255, 255, 255, 0.25);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-accent { background: var(--primary); color: #fff; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-outline {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.filters {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: var(--shadow);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.field label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 5px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.field select,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.field input {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 9px 11px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface-2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font: inherit;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpis {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: var(--shadow);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-value { font-size: 1.65rem; font-weight: 800; margin: 6px 0 2px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-note { font-size: 0.78rem; color: var(--muted); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.grid-main {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1.15fr 1fr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>@media (max-width: 900px) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.grid-main { grid-template-columns: 1fr; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: var(--shadow);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-title { font-size: 1rem; font-weight: 700; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-sub { font-size: 0.8rem; color: var(--muted); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.chart-wrap { position: relative; height: 290px; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.subject-list { display: grid; gap: 10px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.sub-row {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 155px 1fr 56px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.sub-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.bar-track {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface-2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.sub-pct { text-align: right; font-weight: 700; color: var(--primary); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.table-wrap { overflow-x: auto; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>th, td {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: left;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>th {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface-2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.76rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.03em;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tp-badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-width: 28px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 2px 7px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tp-0 { background: #f1f5f9; color: #64748b; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tp-1, .tp-2 { background: var(--danger-soft); color: var(--danger); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tp-3, .tp-4 { background: var(--warning-soft); color: var(--warning); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tp-5, .tp-6 { background: var(--success-soft); color: var(--success); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.empty {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 28px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>dialog {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 560px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: calc(100% - 24px);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: auto;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>dialog::backdrop { background: rgba(15, 23, 42, 0.45); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 12px 0 16px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-foot { display: flex; justify-content: flex-end; gap: 8px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="brand-tag"&gt;SEKOLAH KEBANGSAAN • SKSML 2026&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1&gt;Dashboard e-PBD SKSML 2026&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p class="subtitle"&gt;Pemantauan Tahap Penguasaan (TP1–TP6) Murid mengikut Tahun, Kelas &amp;amp; Tempoh Penilaian&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="header-actions"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-primary" id="btnOpenAdd"&gt;+ Tambah Murid&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-ghost" id="btnExportCsv"&gt;Eksport CSV&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-ghost" id="btnReset"&gt;Set Semula Data&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="filters" aria-label="Penapis data"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="fYear"&gt;Tahun&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="fYear"&gt;&lt;option value=""&gt;Semua Tahun&lt;/option&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="fClass"&gt;Kelas&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="fClass"&gt;&lt;option value=""&gt;Semua Kelas&lt;/option&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="fPeriod"&gt;Tempoh&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="fPeriod"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Akhir"&gt;Akhir Tahun&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Pertengahan"&gt;Pertengahan Tahun&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="fSubject"&gt;Subjek Fokus&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="fSubject"&gt;&lt;option value=""&gt;Semua Subjek (Purata)&lt;/option&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="fSearch"&gt;Cari Nama / ID Murid&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="fSearch" placeholder="Contoh: AMIR atau M001" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="kpis" aria-label="Ringkasan utama"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="kpi"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Jumlah Murid Dipaparkan&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiCount"&gt;0&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-note" id="kpiFilterNote"&gt;Menunggu data...&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="kpi"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Purata TP Keseluruhan&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiAvg"&gt;0.00&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-note"&gt;Skala TP1 hingga TP6 (TP0 = belum diisi)&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="kpi"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Kadar Menguasai (TP3 – TP6)&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiPass"&gt;0%&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-note"&gt;Peratusan penilaian tahap minimum &amp;amp; ke atas&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="kpi"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Tahap Cemerlang (TP5 – TP6)&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiHigh"&gt;0%&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-note"&gt;Peratusan penilaian tahap tinggi&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="grid-main"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="card-title" id="chartTitle"&gt;Taburan TP1 – TP6&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="card-sub"&gt;Bilangan rekod penilaian mengikut tahap&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="chart-wrap"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;canvas id="tpChart"&gt;&lt;/canvas&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="card-title"&gt;Purata TP Mengikut Subjek&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="card-sub"&gt;Berdasarkan murid &amp;amp; tempoh yang dipilih&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="subject-list" id="subjectBars"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="card-title"&gt;Senarai Rekod TP Murid&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="card-sub" id="tableCount"&gt;0 murid&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="table-wrap"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;tr id="tableHead"&gt;&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;tbody id="tableBody"&gt;&lt;/tbody&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;dialog id="addDialog"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;form method="dialog" id="addForm"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-head"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;strong&gt;Tambah / Kemaskini Rekod Murid&lt;/strong&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="btn-outline" id="btnCloseModal"&gt;✕&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="mYear"&gt;Tahun&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" id="mYear" value="2026" min="2020" max="2035" required /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="mClass"&gt;Kelas&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="mClass" placeholder="Contoh: 6 GEMILANG" required /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="mId"&gt;ID Murid&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="mId" placeholder="Contoh: M013" required /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="mName"&gt;Nama Murid&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="mName" placeholder="NAMA PENUH MURID" required /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label style="font-size:0.8rem;font-weight:700;color:var(--muted);"&gt;Masukkan TP (0–6) bagi tempoh yang dipilih:&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="tp-grid" id="tpInputs"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-foot"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="btn-outline" id="btnCancelModal"&gt;Batal&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="submit" class="btn-accent"&gt;Simpan Rekod&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/form&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/dialog&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const NAMA_SUBJEK = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>BM: 'Bahasa Melayu', BI: 'Bahasa Inggeris', MM: 'Matematik', SAINS: 'Sains',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>SEJ: 'Sejarah', PAI: 'Pendidikan Islam', PM: 'Pendidikan Moral',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>PMZ: 'Pendidikan Muzik', RBT: 'Reka Bentuk &amp; Teknologi', AR: 'Bahasa Arab',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>PJPK: 'Pend. Jasmani &amp; Kesihatan', PSV: 'Pendidikan Seni Visual'</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const DEFAULT_DATA = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>s: ['BM','BI','MM','SAINS','SEJ','PAI','PM','PMZ','RBT','AR','PJPK','PSV'],</p>
-<p class="p1"><span class="Apple-converted-space">      </span>n: NAMA_SUBJEK,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Format: [Year, Class, Pupil ID, Name, Pertengahan (12 digit TP), Akhir (12 digit TP)]</p>
-<p class="p1"><span class="Apple-converted-space">      </span>r: [</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 GEMILANG', 'M001', 'ADAM HARITH BIN ZULKIFLI', '443435434444', '544545544545'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 GEMILANG', 'M002', 'AISYAH HUMAIRA BINTI ROSLAN', '555446545555', '655556555565'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 GEMILANG', 'M003', 'AMIRUL HAKIM BIN RAZAK', '332324323333', '433334333434'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 GEMILANG', 'M004', 'DANISH IRFAN BIN KAMAL', '434434434443', '444445444444'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 CEMERLANG', 'M005', 'FATIN NABILAH BINTI AZMAN', '545545545554', '555555555555'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 CEMERLANG', 'M006', 'HARIS DANIAL BIN ISMAIL', '323323323323', '333333333333'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 CEMERLANG', 'M007', 'NURUL IMAN BINTI HAFIZ', '444444444444', '544544454454'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '6 CEMERLANG', 'M008', 'RAYQAL MIKHAIL BIN FARID', '223223223222', '333323333333'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '5 BESTARI', 'M009', 'SOFEA ADRIANA BINTI YUSOF', '443434434444', '544444444454'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '5 BESTARI', 'M010', 'TAUFIQ HIDAYAT BIN NAZRI', '333323332333', '433433333343'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '5 BESTARI', 'M011', 'WAN NUR QISTINA BINTI WAN ALI', '554545545555', '555556555555'],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>[2026, '5 BESTARI', 'M012', 'ZAKWAN SYAHMI BIN SALLEH', '322323223223', '333333333333']</p>
-<p class="p1"><span class="Apple-converted-space">      </span>]</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const STORAGE_KEY = 'epbd_sksml_2026_data_v1';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let dataset = loadDataset();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let chartInstance = null;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function loadDataset() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const saved = localStorage.getItem(STORAGE_KEY);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (saved) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const parsed = JSON.parse(saved);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (parsed &amp;&amp; Array.isArray(parsed.s) &amp;&amp; Array.isArray(parsed.r)) return parsed;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} catch (e) {}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return JSON.parse(JSON.stringify(DEFAULT_DATA));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function saveDataset() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dataset)); } catch (e) {}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function getTpString(row, period) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return period === 'Pertengahan' ? (row[4] || '') : (row[5] || row[4] || '');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function populateFilters() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const fYear = document.getElementById('fYear');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const fClass = document.getElementById('fClass');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const fSubject = document.getElementById('fSubject');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const years = [...new Set(dataset.r.map(x =&gt; x[0]))].sort();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const classes = [...new Set(dataset.r.map(x =&gt; x[1]))].sort();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const curYear = fYear.value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const curClass = fClass.value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const curSub = fSubject.value;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>fYear.innerHTML = '&lt;option value=""&gt;Semua Tahun&lt;/option&gt;' + years.map(y =&gt; `&lt;option value="${y}"&gt;${y}&lt;/option&gt;`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fClass.innerHTML = '&lt;option value=""&gt;Semua Kelas&lt;/option&gt;' + classes.map(c =&gt; `&lt;option value="${c}"&gt;${c}&lt;/option&gt;`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fSubject.innerHTML = '&lt;option value=""&gt;Semua Subjek (Purata)&lt;/option&gt;' +</p>
-<p class="p1"><span class="Apple-converted-space">        </span>dataset.s.map(code =&gt; `&lt;option value="${code}"&gt;${code} — ${dataset.n[code] || code}&lt;/option&gt;`).join('');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (years.includes(Number(curYear))) fYear.value = curYear;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (classes.includes(curClass)) fClass.value = curClass;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (dataset.s.includes(curSub)) fSubject.value = curSub;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function getFilteredRows() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const yr = document.getElementById('fYear').value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const cl = document.getElementById('fClass').value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const q = document.getElementById('fSearch').value.trim().toUpperCase();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>return dataset.r.filter(row =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (yr &amp;&amp; String(row[0]) !== yr) return false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (cl &amp;&amp; String(row[1]) !== cl) return false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (q) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const idMatch = String(row[2]).toUpperCase().includes(q);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const nameMatch = String(row[3]).toUpperCase().includes(q);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (!idMatch &amp;&amp; !nameMatch) return false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return true;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderAll() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const period = document.getElementById('fPeriod').value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const subFocus = document.getElementById('fSubject').value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const rows = getFilteredRows();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const subIndex = subFocus ? dataset.s.indexOf(subFocus) : -1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const tpCounts = [0, 0, 0, 0, 0, 0, 0]; // index 0..6</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const subSums = dataset.s.map(() =&gt; ({ sum: 0, count: 0 }));</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>let validSum = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let validTotal = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let passCount = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let highCount = 0;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>rows.forEach(row =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const tpStr = getTpString(row, period).padEnd(dataset.s.length, '0');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; dataset.s.length; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const val = Number(tpStr[i] || 0);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (val &gt;= 1 &amp;&amp; val &lt;= 6) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>subSums[i].sum += val;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>subSums[i].count += 1;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (subIndex === -1 || subIndex === i) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>tpCounts[val] += 1;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (val &gt;= 1 &amp;&amp; val &lt;= 6) {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>validSum += val;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>validTotal += 1;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>if (val &gt;= 3) passCount += 1;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>if (val &gt;= 5) highCount += 1;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('kpiCount').textContent = rows.length;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('kpiFilterNote').textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`Tempoh: ${period}${subFocus ? ' • Subjek: ' + subFocus : ' • Semua Subjek'}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('kpiAvg').textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>validTotal ? (validSum / validTotal).toFixed(2) : '0.00';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('kpiPass').textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>validTotal ? Math.round((passCount / validTotal) * 100) + '%' : '0%';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('kpiHigh').textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>validTotal ? Math.round((highCount / validTotal) * 100) + '%' : '0%';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('chartTitle').textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>subFocus ? `Taburan TP1 – TP6 (${subFocus})` : 'Taburan TP1 – TP6 (Semua Subjek)';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderChart(tpCounts.slice(1));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderSubjectBars(subSums);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderTable(rows, period);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderChart(tp1to6) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ctx = document.getElementById('tpChart').getContext('2d');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (chartInstance) chartInstance.destroy();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>chartInstance = new Chart(ctx, {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>type: 'bar',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>data: {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>labels: ['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6'],</p>
-<p class="p1"><span class="Apple-converted-space">          </span>datasets: [{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>label: 'Bilangan Penilaian',</p>
-<p class="p1"><span class="Apple-converted-space">            </span>data: tp1to6,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#10b981', '#059669'],</p>
-<p class="p1"><span class="Apple-converted-space">            </span>borderRadius: 8</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}]</p>
-<p class="p1"><span class="Apple-converted-space">        </span>},</p>
-<p class="p1"><span class="Apple-converted-space">        </span>options: {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>responsive: true,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>maintainAspectRatio: false,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>plugins: { legend: { display: false } },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderSubjectBars(subSums) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wrap = document.getElementById('subjectBars');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>wrap.innerHTML = dataset.s.map((code, i) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const avg = subSums[i].count ? (subSums[i].sum / subSums[i].count) : 0;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const pct = Math.min(100, (avg / 6) * 100);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="sub-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="sub-name" title="${dataset.n[code] || code}"&gt;${code} · ${dataset.n[code] || code}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="bar-track"&gt;&lt;div class="bar-fill" style="width:${pct}%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="sub-pct"&gt;${avg.toFixed(2)}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}).join('');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderTable(rows, period) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('tableCount').textContent = `${rows.length} murid dipaparkan`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const head = document.getElementById('tableHead');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const body = document.getElementById('tableBody');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>head.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;ID&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Nama Murid&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Kelas&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Tahun&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${dataset.s.map(s =&gt; `&lt;th title="${dataset.n[s] || s}"&gt;${s}&lt;/th&gt;`).join('')}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!rows.length) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>body.innerHTML = `&lt;tr&gt;&lt;td colspan="${4 + dataset.s.length}" class="empty"&gt;Tiada rekod murid sepadan dengan penapis.&lt;/td&gt;&lt;/tr&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>body.innerHTML = rows.map(row =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const tpStr = getTpString(row, period).padEnd(dataset.s.length, '0');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const cells = dataset.s.map((_, i) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const v = tpStr[i] || '0';</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;td&gt;&lt;span class="tp-badge tp-${v}"&gt;${v === '0' ? '-' : v}&lt;/span&gt;&lt;/td&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}).join('');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;td&gt;${row[2]}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;td&gt;&lt;strong&gt;${row[3]}&lt;/strong&gt;&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;td&gt;${row[1]}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;td&gt;${row[0]}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${cells}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}).join('');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function buildTpInputs(defaultStr = '') {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wrap = document.getElementById('tpInputs');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const padded = defaultStr.padEnd(dataset.s.length, '0');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>wrap.innerHTML = dataset.s.map((code, i) =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="tp_${code}"&gt;${code}&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" id="tp_${code}" min="0" max="6" value="${padded[i] || '0'}" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function exportCsv() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const period = document.getElementById('fPeriod').value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const rows = getFilteredRows();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const header = ['Year', 'Class', 'Pupil ID', 'Name', 'Period', ...dataset.s.map(s =&gt; 'TP_' + s)];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const lines = [header.join(',')];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>rows.forEach(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const tpStr = getTpString(r, period).padEnd(dataset.s.length, '0').split('');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const csvRow = [r[0], r[1], r[2], `"${String(r[3]).replace(/"/g, '""')}"`, period, ...tpStr];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>lines.push(csvRow.join(','));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const url = URL.createObjectURL(blob);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const a = document.createElement('a');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.href = url;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.download = `epbd-sksml-2026-${period.toLowerCase()}.csv`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.click();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>URL.revokeObjectURL(url);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const dialog = document.getElementById('addDialog');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btnOpenAdd').addEventListener('click', () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>buildTpInputs('');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dialog.showModal();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btnCloseModal').addEventListener('click', () =&gt; dialog.close());</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btnCancelModal').addEventListener('click', () =&gt; dialog.close());</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('addForm').addEventListener('submit', (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const yr = Number(document.getElementById('mYear').value) || 2026;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const cl = document.getElementById('mClass').value.trim().toUpperCase();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const id = document.getElementById('mId').value.trim().toUpperCase();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const nm = document.getElementById('mName').value.trim().toUpperCase();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const period = document.getElementById('fPeriod').value;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const tpStr = dataset.s.map(code =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const v = Number(document.getElementById('tp_' + code).value);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return (v &gt;= 1 &amp;&amp; v &lt;= 6) ? String(Math.round(v)) : '0';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}).join('');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const idx = dataset.r.findIndex(r =&gt; String(r[0]) === String(yr) &amp;&amp; String(r[1]) === cl &amp;&amp; String(r[2]) === id);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (idx &gt;= 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>dataset.r[idx][3] = nm;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (period === 'Pertengahan') dataset.r[idx][4] = tpStr;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else dataset.r[idx][5] = tpStr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const mStr = period === 'Pertengahan' ? tpStr : '0'.repeat(dataset.s.length);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const aStr = period === 'Akhir' ? tpStr : '0'.repeat(dataset.s.length);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>dataset.r.push([yr, cl, id, nm, mStr, aStr]);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveDataset();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>populateFilters();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dialog.close();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>e.target.reset();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btnExportCsv').addEventListener('click', exportCsv);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btnReset').addEventListener('click', () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.removeItem(STORAGE_KEY);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dataset = JSON.parse(JSON.stringify(DEFAULT_DATA));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>populateFilters();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>['fYear', 'fClass', 'fPeriod', 'fSubject', 'fSearch'].forEach(id =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById(id).addEventListener('input', renderAll);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById(id).addEventListener('change', renderAll);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>populateFilters();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+  <div class="container">
+    <header>
+      <div>
+        <span class="brand-tag">SEKOLAH KEBANGSAAN • SKSML 2026</span>
+        <h1>Dashboard e-PBD SKSML 2026</h1>
+        <p class="subtitle">Pemantauan Tahap Penguasaan (TP1–TP6) Murid mengikut Tahun, Kelas &amp; Tempoh Penilaian</p>
+      </div>
+      <span class="status-pill" id="statusPill">Data Contoh SKSML 2026</span>
+    </header>
+
+    <section class="filters" aria-label="Penapis data">
+      <div class="field">
+        <label for="fYear">Tahun</label>
+        <select id="fYear"><option value="">Semua Tahun</option></select>
+      </div>
+      <div class="field">
+        <label for="fClass">Kelas</label>
+        <select id="fClass"><option value="">Semua Kelas</option></select>
+      </div>
+      <div class="field">
+        <label for="fPeriod">Tempoh</label>
+        <select id="fPeriod">
+          <option value="Akhir">Akhir Tahun</option>
+          <option value="Pertengahan">Pertengahan Tahun</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fSubject">Subjek Fokus</label>
+        <select id="fSubject"><option value="">Semua Subjek (Purata)</option></select>
+      </div>
+      <div class="field">
+        <label for="fSearch">Cari Nama / ID Murid</label>
+        <input type="text" id="fSearch" placeholder="Contoh: AMIR atau M001" />
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Ringkasan utama">
+      <div class="kpi">
+        <div class="kpi-label">Jumlah Murid Dipaparkan</div>
+        <div class="kpi-value" id="kpiCount">0</div>
+        <div class="kpi-note" id="kpiFilterNote">Menunggu data...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Purata TP Keseluruhan</div>
+        <div class="kpi-value" id="kpiAvg">0.00</div>
+        <div class="kpi-note">Skala TP1 hingga TP6 (TP0 = belum diisi)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Kadar Menguasai (TP3 – TP6)</div>
+        <div class="kpi-value" id="kpiPass">0%</div>
+        <div class="kpi-note">Peratusan penilaian tahap minimum &amp; ke atas</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Tahap Cemerlang (TP5 – TP6)</div>
+        <div class="kpi-value" id="kpiHigh">0%</div>
+        <div class="kpi-note">Peratusan penilaian tahap tinggi</div>
+      </div>
+    </section>
+
+    <section class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="chartTitle">Taburan TP1 – TP6</div>
+            <div class="card-sub">Bilangan rekod penilaian mengikut tahap</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="tpChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Purata TP Mengikut Subjek</div>
+            <div class="card-sub">Berdasarkan murid &amp; tempoh yang dipilih</div>
+          </div>
+        </div>
+        <div class="subject-list" id="subjectBars"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Senarai Rekod TP Murid</div>
+          <div class="card-sub" id="tableCount">0 murid</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="tableHead"></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const dataset = {
+      s: ['BM','BI','MM','SAINS','SEJ','PAI','PM','PMZ','RBT','AR','PJPK','PSV'],
+      n: {
+        BM: 'Bahasa Melayu', BI: 'Bahasa Inggeris', MM: 'Matematik', SAINS: 'Sains',
+        SEJ: 'Sejarah', PAI: 'Pendidikan Islam', PM: 'Pendidikan Moral',
+        PMZ: 'Pendidikan Muzik', RBT: 'Reka Bentuk & Teknologi', AR: 'Bahasa Arab',
+        PJPK: 'Pend. Jasmani & Kesihatan', PSV: 'Pendidikan Seni Visual'
+      },
+      r: [
+        [2026, '6 GEMILANG', 'M001', 'ADAM HARITH BIN ZULKIFLI', '443435434444', '544545544545'],
+        [2026, '6 GEMILANG', 'M002', 'AISYAH HUMAIRA BINTI ROSLAN', '555446545555', '655556555565'],
+        [2026, '6 GEMILANG', 'M003', 'AMIRUL HAKIM BIN RAZAK', '332324323333', '433334333434'],
+        [2026, '6 GEMILANG', 'M004', 'DANISH IRFAN BIN KAMAL', '434434434443', '444445444444'],
+        [2026, '6 CEMERLANG', 'M005', 'FATIN NABILAH BINTI AZMAN', '545545545554', '555555555555'],
+        [2026, '6 CEMERLANG', 'M006', 'HARIS DANIAL BIN ISMAIL', '323323323323', '333333333333'],
+        [2026, '5 BESTARI', 'M007', 'NURUL IMAN BINTI HAFIZ', '444444444444', '544544454454'],
+        [2026, '5 BESTARI', 'M008', 'RAYQAL MIKHAIL BIN FARID', '223223223222', '333323333333']
+      ]
+    };
+
+    let chartInstance = null;
+
+    function getTpString(row, period) {
+      return period === 'Pertengahan' ? (row[4] || '') : (row[5] || row[4] || '');
+    }
+
+    function populateFilters() {
+      const fYear = document.getElementById('fYear');
+      const fClass = document.getElementById('fClass');
+      const fSubject = document.getElementById('fSubject');
+
+      const years = [...new Set(dataset.r.map(x => x[0]))].sort();
+      const classes = [...new Set(dataset.r.map(x => x[1]))].sort();
+
+      fYear.innerHTML = '<option value="">Semua Tahun</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+      fClass.innerHTML = '<option value="">Semua Kelas</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      fSubject.innerHTML = '<option value="">Semua Subjek (Purata)</option>' +
+        dataset.s.map(code => `<option value="${code}">${code} — ${dataset.n[code] || code}</option>`).join('');
+    }
+
+    function getFilteredRows() {
+      const yr = document.getElementById('fYear').value;
+      const cl = document.getElementById('fClass').value;
+      const q = document.getElementById('fSearch').value.trim().toUpperCase();
+
+      return dataset.r.filter(row => {
+        if (yr && String(row[0]) !== yr) return false;
+        if (cl && String(row[1]) !== cl) return false;
+        if (q) {
+          const idMatch = String(row[2]).toUpperCase().includes(q);
+          const nameMatch = String(row[3]).toUpperCase().includes(q);
+          if (!idMatch && !nameMatch) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      const period = document.getElementById('fPeriod').value;
+      const subFocus = document.getElementById('fSubject').value;
+      const rows = getFilteredRows();
+
+      const subIndex = subFocus ? dataset.s.indexOf(subFocus) : -1;
+      const tpCounts = [0, 0, 0, 0, 0, 0, 0];
+      const subSums = dataset.s.map(() => ({ sum: 0, count: 0 }));
+
+      let validSum = 0, validTotal = 0, passCount = 0, highCount = 0;
+
+      rows.forEach(row => {
+        const tpStr = getTpString(row, period).padEnd(dataset.s.length, '0');
+        for (let i = 0; i < dataset.s.length; i++) {
+          const val = Number(tpStr[i] || 0);
+          if (val >= 1 && val <= 6) {
+            subSums[i].sum += val;
+            subSums[i].count += 1;
+          }
+          if (subIndex === -1 || subIndex === i) {
+            tpCounts[val] += 1;
+            if (val >= 1 && val <= 6) {
+              validSum += val;
+              validTotal += 1;
+              if (val >= 3) passCount += 1;
+              if (val >= 5) highCount += 1;
+            }
+          }
+        }
+      });
+
+      document.getElementById('kpiCount').textContent = rows.length;
+      document.getElementById('kpiFilterNote').textContent =
+        `Tempoh: ${period}${subFocus ? ' • Subjek: ' + subFocus : ' • Semua Subjek'}`;
+      document.getElementById('kpiAvg').textContent =
+        validTotal ? (validSum / validTotal).toFixed(2) : '0.00';
+      document.getElementById('kpiPass').textContent =
+        validTotal ? Math.round((passCount / validTotal) * 100) + '%' : '0%';
+      document.getElementById('kpiHigh').textContent =
+        validTotal ? Math.round((highCount / validTotal) * 100) + '%' : '0%';
+
+      document.getElementById('chartTitle').textContent =
+        subFocus ? `Taburan TP1 – TP6 (${subFocus})` : 'Taburan TP1 – TP6 (Semua Subjek)';
+
+      renderChart(tpCounts.slice(1));
+      renderSubjectBars(subSums);
+      renderTable(rows, period);
+    }
+
+    function renderChart(tp1to6) {
+      const ctx = document.getElementById('tpChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6'],
+          datasets: [{
+            label: 'Bilangan Penilaian',
+            data: tp1to6,
+            backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#10b981', '#059669'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function renderSubjectBars(subSums) {
+      const wrap = document.getElementById('subjectBars');
+      wrap.innerHTML = dataset.s.map((code, i) => {
+        const avg = subSums[i].count ? (subSums[i].sum / subSums[i].count) : 0;
+        const pct = Math.min(100, (avg / 6) * 100);
+        return `
+          <div class="sub-row">
+            <div class="sub-name" title="${dataset.n[code] || code}">${code} · ${dataset.n[code] || code}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="sub-pct">${avg.toFixed(2)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTable(rows, period) {
+      document.getElementById('tableCount').textContent = `${rows.length} murid dipaparkan`;
+      const head = document.getElementById('tableHead');
+      const body = document.getElementById('tableBody');
+
+      head.innerHTML = `
+        <th>ID</th>
+        <th>Nama Murid</th>
+        <th>Kelas</th>
+        <th>Tahun</th>
+        ${dataset.s.map(s => `<th title="${dataset.n[s] || s}">${s}</th>`).join('')}
+      `;
+
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="${4 + dataset.s.length}" class="empty">Tiada rekod murid sepadan dengan penapis.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(row => {
+        const tpStr = getTpString(row, period).padEnd(dataset.s.length, '0');
+        const cells = dataset.s.map((_, i) => {
+          const v = tpStr[i] || '0';
+          return `<td><span class="tp-badge tp-${v}">${v === '0' ? '-' : v}</span></td>`;
+        }).join('');
+        return `
+          <tr>
+            <td>${row[2]}</td>
+            <td><strong>${row[3]}</strong></td>
+            <td>${row[1]}</td>
+            <td>${row[0]}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    ['fYear', 'fClass', 'fPeriod', 'fSubject', 'fSearch'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAll);
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+
+    populateFilters();
+    renderAll();
+  </script>
 </body>
 </html>
